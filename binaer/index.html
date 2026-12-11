@@ -138,7 +138,7 @@ function newTask(){
   locked=false; tries=0; $('feedback').innerHTML=''; $('answer').innerHTML='';
   if(mode==='free'){
     $('progress').classList.add('hidden');
-    $('task').innerHTML='Klicke auf die Schalter unter den Lampen. Probiere aus, welche Zahlen du bauen kannst!';
+    $('task').innerHTML='Klicke auf die Kästchen mit 0 oder 1 unter den Lampen. Probiere aus, welche Zahlen du bauen kannst!';
     state = Array(nBits).fill(0);
   } else {
     $('progress').classList.remove('hidden');
