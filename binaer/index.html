@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bit-Schalter – Binärzahlen üben</title>
+<meta name="description" content="Binärzahlen mit Bit-Schaltern entdecken und üben: binär in dezimal und dezimal in binär umwandeln.">
+<style>
+:root{
+  --bg:#f3f6f9; --card:#ffffff; --ink:#1d2730; --muted:#5f6b76; --line:#d9e1e8;
+  --blue:#0b6aa2; --blue-soft:#e8f4f8; --blue-line:#b8daff;
+  --on:#f5b301; --on-glow:rgba(245,179,1,.45); --off:#c9d2da;
+  --ok:#1e7e34; --ok-soft:#eaf7ee; --bad:#b3412f; --bad-soft:#fbe7e2;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:18px;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:18px 18px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+header h1{font-size:26px;margin:0;flex:1}
+header h1 small{display:block;font-size:15px;font-weight:500;color:var(--muted)}
+.home{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-size:16px}
+.hidden{display:none!important}
+
+/* Startseite */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:18px;text-align:left;transition:border-color .15s,transform .15s}
+.mode:hover{border-color:var(--blue);transform:translateY(-2px)}
+.mode .nr{display:inline-block;background:var(--blue);color:#fff;border-radius:999px;width:32px;height:32px;line-height:32px;text-align:center;font-weight:700;margin-bottom:8px}
+.mode h2{font-size:21px;margin:0 0 6px}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+.intro{background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:var(--radius);padding:14px 18px;margin-bottom:16px}
+.intro p{margin:4px 0}
+
+/* Karte */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.task{font-size:21px;margin:0 0 14px;text-align:center}
+.task b{font-size:28px;color:var(--blue)}
+.levels{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.levels button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:15px}
+.levels button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* Bits */
+.bits{display:flex;justify-content:center;gap:10px;flex-wrap:nowrap;margin:6px 0 4px}
+.bit{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:72px}
+.val{font-size:15px;color:var(--muted);font-weight:600}
+.val span{display:block;font-size:12px;font-weight:500}
+.lamp{width:62px;height:62px;border-radius:50%;background:var(--off);border:3px solid #aeb9c3;transition:background .15s,box-shadow .15s}
+.bit.on .lamp{background:var(--on);border-color:#d39a00;box-shadow:0 0 18px 4px var(--on-glow)}
+.switch{width:68px;height:44px;border-radius:10px;border:2px solid #aeb9c3;background:#fff;font-size:26px;font-weight:700;font-family:Consolas,"Courier New",monospace}
+.bit.on .switch{border-color:#d39a00;background:#fff7dc}
+.switch:disabled{cursor:default}
+.addend{font-size:15px;color:var(--muted);height:20px}
+.bit.on .addend{color:var(--ink);font-weight:600}
+
+.result{margin-top:16px;text-align:center;font-size:20px}
+.binline{font-family:Consolas,"Courier New",monospace;font-size:30px;letter-spacing:4px;font-weight:700}
+.sum{color:var(--muted);font-size:18px;margin-top:4px;min-height:26px}
+.big{font-size:44px;font-weight:700;color:var(--blue)}
+
+.answer{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
+.answer input{font:inherit;font-size:26px;width:140px;text-align:center;padding:8px;border:2px solid var(--line);border-radius:12px}
+.answer input:focus{outline:none;border-color:var(--blue)}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:12px;padding:12px 22px;font-size:18px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:12px;text-align:center;font-size:18px}
+.feedback.ok{background:var(--ok-soft);color:var(--ok);border:1px solid #a3d9b1}
+.feedback.bad{background:var(--bad-soft);color:var(--bad);border:1px solid #f0b9ad}
+.progress{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:16px;color:var(--muted)}
+.dots{display:flex;gap:5px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--off);display:inline-block}
+.dots i.ok{background:var(--ok)}
+.dots i.bad{background:var(--bad)}
+.done{text-align:center;padding:20px}
+.done .big{font-size:56px}
+.tipbox{margin-top:12px;background:#fff3cd;border-left:4px solid #ffc107;padding:10px 14px;border-radius:6px;font-size:16px}
+@media (max-width:720px){.bit{min-width:0}.lamp{width:40px;height:40px}.switch{width:44px;height:38px;font-size:20px}.bits{gap:5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Bit-Schalter<small>Wie ein Computer mit 0 und 1 Zahlen speichert</small></h1>
+    <button class="home hidden" id="homeBtn">← Übersicht</button>
+  </header>
+
+  <!-- Startseite -->
+  <section id="start">
+    <div class="intro">
+      <p>Ein Computer speichert alles mit <b>Bits</b>. Ein Bit ist wie eine Lampe: <b>aus = 0</b> oder <b>an = 1</b>.</p>
+      <p>Jede Lampe hat einen Wert: 1, 2, 4, 8, 16 … Von rechts nach links verdoppelt sich der Wert immer.</p>
+    </div>
+    <div class="modes">
+      <button class="mode" data-mode="free"><span class="nr">1</span><h2>Ausprobieren</h2><p>Schalte die Lampen an und aus. Welche Zahl entsteht?</p></button>
+      <button class="mode" data-mode="b2d"><span class="nr">2</span><h2>Binär → Dezimal</h2><p>Du siehst eine Binärzahl. Welche Dezimalzahl ist das?</p></button>
+      <button class="mode" data-mode="d2b"><span class="nr">3</span><h2>Dezimal → Binär</h2><p>Du bekommst eine Dezimalzahl. Schalte die richtigen Lampen an!</p></button>
+    </div>
+  </section>
+
+  <!-- Übungsseite -->
+  <section id="play" class="hidden">
+    <div class="levels" id="levels">
+      <button data-bits="4">Stufe 1: 4 Bits</button>
+      <button data-bits="5">Stufe 2: 5 Bits</button>
+      <button data-bits="8">Stufe 3: 8 Bits (1 Byte)</button>
+    </div>
+    <div class="card">
+      <div class="progress" id="progress"><span id="progText"></span><span class="dots" id="dots"></span></div>
+      <p class="task" id="task"></p>
+      <div class="bits" id="bits"></div>
+      <div class="result" id="result"></div>
+      <div class="answer" id="answer"></div>
+      <div id="feedback"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const ROUND = 10;
+const $ = id => document.getElementById(id);
+let mode = 'free', nBits = 4, state = [], target = 0, count = 0, results = [], locked = false, tries = 0;
+
+function show(id){ $('start').classList.toggle('hidden', id!=='start'); $('play').classList.toggle('hidden', id!=='play'); $('homeBtn').classList.toggle('hidden', id==='start'); }
+function values(){ const v=[]; for(let i=nBits-1;i>=0;i--) v.push(2**i); return v; }
+function value(){ return values().reduce((s,v,i)=>s+(state[i]?v:0),0); }
+function toBits(n){ return values().map(v=>{ if(n>=v){ n-=v; return 1;} return 0; }); }
+function sumText(bits){ const parts = values().filter((v,i)=>bits[i]); return parts.length ? parts.join(' + ') : '0'; }
+function rnd(){ const max = 2**nBits - 1; let n; do { n = 1 + Math.floor(Math.random()*max); } while(n===target); return n; }
+
+function startMode(m){ mode=m; show('play'); setLevel(nBits); }
+function setLevel(b){
+  nBits=b; [...$('levels').children].forEach(x=>x.classList.toggle('active', +x.dataset.bits===b));
+  count=0; results=[]; newTask();
+}
+
+function newTask(){
+  locked=false; tries=0; $('feedback').innerHTML=''; $('answer').innerHTML='';
+  if(mode==='free'){
+    $('progress').classList.add('hidden');
+    $('task').innerHTML='Klicke auf die Schalter unter den Lampen. Probiere aus, welche Zahlen du bauen kannst!';
+    state = Array(nBits).fill(0);
+  } else {
+    $('progress').classList.remove('hidden');
+    target = rnd();
+    if(mode==='b2d'){
+      state = toBits(target);
+      $('task').innerHTML='Welche <b>Dezimalzahl</b> zeigen die Lampen?';
+      $('answer').innerHTML='<input id="inp" type="number" min="0" inputmode="numeric" placeholder="?" autocomplete="off"><button class="btn" id="check">Prüfen</button>';
+      setTimeout(()=>$('inp').focus(),30);
+      $('inp').addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
+      $('check').onclick=check;
+    } else {
+      state = Array(nBits).fill(0);
+      $('task').innerHTML='Schalte die Lampen so, dass sie die Zahl <b>'+target+'</b> zeigen.';
+      $('answer').innerHTML='<button class="btn" id="check">Prüfen</button>';
+      $('check').onclick=check;
+    }
+  }
+  renderProgress(); render();
+}
+
+function render(){
+  const vals = values(), box = $('bits'); box.innerHTML='';
+  const canToggle = mode!=='b2d';
+  vals.forEach((v,i)=>{
+    const d=document.createElement('div'); d.className='bit'+(state[i]?' on':'');
+    const showAdd = mode==='free' || (mode==='d2b');
+    d.innerHTML='<div class="val">'+v+'<span>'+(nBits-i)+'. Stelle</span></div><div class="lamp"></div>'+
+      '<button class="switch" '+(canToggle&&!locked?'':'disabled')+' aria-label="Bit mit Wert '+v+'">'+state[i]+'</button>'+
+      '<div class="addend">'+(showAdd&&state[i]?'+'+v:'')+'</div>';
+    if(canToggle) d.querySelector('.switch').onclick=()=>{ if(locked) return; state[i]=state[i]?0:1; render(); };
+    box.appendChild(d);
+  });
+  const bin = state.join('');
+  if(mode==='free'){
+    $('result').innerHTML='<div class="binline">('+bin+')<sub style="font-size:16px">2</sub></div>'+
+      '<div class="sum">'+sumText(state)+' = </div><div class="big">('+value()+')<sub style="font-size:18px">10</sub></div>';
+  } else if(mode==='b2d'){
+    $('result').innerHTML='<div class="binline">('+bin+')<sub style="font-size:16px">2</sub></div>';
+  } else {
+    $('result').innerHTML='<div class="binline">('+bin+')<sub style="font-size:16px">2</sub></div>';
+  }
+}
+
+function check(){
+  if(locked) return;
+  let ok, msg;
+  if(mode==='b2d'){
+    const raw=$('inp').value.trim(); if(raw===''){ $('inp').focus(); return; }
+    ok = +raw===target;
+    msg = ok ? 'Richtig! '+sumText(state)+' = '+target : 'Leider nicht. Addiere die Werte aller Lampen, die an sind.';
+  } else {
+    ok = value()===target;
+    msg = ok ? 'Richtig! ('+state.join('')+')<sub>2</sub> = '+sumText(state)+' = '+target
+             : 'Noch nicht. Deine Lampen ergeben '+value()+'. Gesucht ist '+target+'.';
+  }
+  tries++;
+  if(ok || tries>=2){
+    locked=true;
+    results.push(ok && tries===1);
+    let html='<div class="feedback '+(ok?'ok':'bad')+'">'+msg+'</div>';
+    if(!ok){
+      const sol=toBits(target);
+      html+='<div class="tipbox"><b>Lösung:</b> ('+sol.join('')+')<sub>2</sub> = '+sumText(sol)+' = '+target+'</div>';
+      if(mode==='d2b'){ state=sol; }
+    }
+    count++;
+    html+='<div class="answer"><button class="btn" id="next">'+(count>=ROUND?'Ergebnis anzeigen':'Nächste Aufgabe →')+'</button></div>';
+    $('feedback').innerHTML=html; render(); renderProgress();
+    $('next').onclick = ()=> count>=ROUND ? finish() : newTask();
+    setTimeout(()=>$('next').focus(),30);
+    if($('check')) $('check').disabled=true;
+    if($('inp')) $('inp').disabled=true;
+  } else {
+    let tip = mode==='b2d' ? 'Tipp: Schau nur auf die Lampen, die leuchten, und rechne ihre Werte zusammen.'
+      : 'Tipp: Fange links an. Passt der Wert noch in die Zahl? Dann Lampe an und den Wert abziehen.';
+    $('feedback').innerHTML='<div class="feedback bad">'+msg+' Versuch es noch einmal!</div><div class="tipbox">'+tip+'</div>';
+  }
+}
+
+function renderProgress(){
+  $('progText').textContent = 'Aufgabe '+Math.min(count+1,ROUND)+' von '+ROUND;
+  let h=''; for(let i=0;i<ROUND;i++){ h+='<i class="'+(results[i]===undefined?'':(results[i]?'ok':'bad'))+'"></i>'; }
+  $('dots').innerHTML=h;
+}
+
+function finish(){
+  const right = results.filter(Boolean).length;
+  $('task').innerHTML=''; $('bits').innerHTML=''; $('result').innerHTML=''; $('answer').innerHTML='';
+  const next = nBits<8 ? '<button class="btn" id="up">Nächste Stufe</button> ' : '';
+  $('feedback').innerHTML='<div class="done"><div>Geschafft! Du hast beim ersten Versuch</div><div class="big">'+right+' von '+ROUND+'</div><div>Aufgaben richtig gelöst.</div>'+
+    '<div class="answer">'+next+'<button class="btn ghost" id="again">Noch einmal</button></div></div>';
+  if($('up')) $('up').onclick=()=>setLevel(nBits===4?5:8);
+  $('again').onclick=()=>setLevel(nBits);
+}
+
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>startMode(b.dataset.mode));
+document.querySelectorAll('#levels button').forEach(b=>b.onclick=()=>setLevel(+b.dataset.bits));
+$('homeBtn').onclick=()=>show('start');
+</script>
+</body>
+</html>
